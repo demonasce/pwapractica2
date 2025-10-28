@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Carrusel de Imágenes — Ejercicio 1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0f172a;        /* fondo */
+      --fg: #e5e7eb;        /* texto */
+      --muted: #94a3b8;     /* texto secundario */
+      --accent: #38bdf8;    /* cian */
+      --btn-bg: #111827cc;  /* botones */
+      --btn-fg: #f8fafc;    /* iconos */
+      --shadow: 0 10px 25px rgba(0,0,0,.35);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 50% -10%, #0b1220 0%, var(--bg) 50%, #0b0f1c 100%);
+      color: var(--fg);
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrap {
+      width: min(100%, 980px);
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-size: clamp(1.2rem, 2vw + .8rem, 1.8rem);
+      margin: 0 0 4px;
+      letter-spacing: .2px;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    /* === Carrusel === */
+    .carousel {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      background: #0b1220;
+      outline: none; /* lo manejamos con focus-visible */
+    }
+    .carousel:focus-visible {
+      box-shadow: 0 0 0 3px var(--accent), var(--shadow);
+    }
+
+    /* Mantener proporción elegante 16:9 */
+    .viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+    }
+
+    .track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 420ms cubic-bezier(.22,.61,.36,1);
+      will-change: transform;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      user-select: none;
+    }
+
+    .slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: saturate(1.05) contrast(1.02);
+    }
+
+    .caption {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.55));
+      color: #f1f5f9;
+      font-size: .95rem;
+      text-shadow: 0 2px 6px rgba(0,0,0,.7);
+    }
+
+    /* Botones */
+    .ctrl {
+      --size: 44px;
+      position: absolute;
+      top: 50%;
+      translate: 0 -50%;
+      width: var(--size);
+      height: var(--size);
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 999px;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: transform .15s ease, opacity .15s ease, background .2s ease;
+      opacity: .9;
+    }
+    .ctrl:hover { transform: scale(1.04); opacity: 1; }
+    .ctrl:active { transform: scale(.98); }
+    .ctrl:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .prev { left: 10px; }
+    .next { right: 10px; }
+
+    .ctrl svg {
+      width: 22px;
+      height: 22px;
+      pointer-events: none;
+    }
+
+    /* Dots */
+    .dots {
+      position: absolute;
+      left: 0; right: 0; bottom: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      z-index: 2;
+    }
+    .dot {
+      width: 9px; height: 9px; border-radius: 999px;
+      background: #94a3b866;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: transform .2s ease, background .2s ease;
+    }
+    .dot:hover { transform: scale(1.15); background: #cbd5e180; }
+    .dot[aria-current="true"] {
+      background: var(--accent);
+      transform: scale(1.35);
+    }
+
+    /* Pie */
+    footer {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .9rem;
+      text-align: center;
+    }
+
+    /* Ajustes pequeños */
+    @media (max-width: 520px) {
+      .caption { font-size: .85rem; }
+      .ctrl { --size: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Ejercicio 1: Carrusel de Imágenes</h1>
+      <p>Usa las flechas o las teclas ← → para navegar. También puedes deslizar en móvil.</p>
+    </header>
+
+    <section
+      id="carousel"
+      class="carousel"
+      tabindex="0"
+      role="region"
+      aria-roledescription="carrusel"
+      aria-label="Galería destacada"
+      aria-live="polite"
+    >
+      <div class="viewport">
+        <div class="track" id="track">
+          <!-- Diapositiva 1 -->
+          <figure class="slide" aria-roledescription="diapositiva">
+            <img src="img/lol.jpg"
+                 alt="SKT WORLDS" />
+            <figcaption class="caption">SKT WORLDS</figcaption>
+          </figure>
+
+          <!-- Diapositiva 2 -->
+          <figure class="slide" aria-roledescription="diapositiva">
+            <img src="IMG/lol1.jpg"
+                 alt="LEAGUE OF LEGENDS" />
+            <figcaption class="caption">LEAGUE OF LEGENDS</figcaption>
+          </figure>
+
+          <!-- Diapositiva 3 -->
+          <figure class="slide" aria-roledescription="diapositiva">
+            <img src="img/Jhin.jpg"
+                 alt="JHIN ESTRELLA OSCURA" />
+            <figcaption class="caption">JHIN ESTRELLA OSCURA</figcaption>
+          </figure>
+        </div>
+
+        <!-- Controles -->
+        <button class="ctrl prev" id="btnPrev" aria-label="Imagen anterior">
+          <!-- Ícono flecha izquierda -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 18l-6-6 6-6"/>
+          </svg>
+        </button>
+        <button class="ctrl next" id="btnNext" aria-label="Imagen siguiente">
+          <!-- Ícono flecha derecha -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18l6-6-6-6"/>
+          </svg>
+        </button>
+
+        <!-- Indicadores -->
+        <div class="dots" id="dots" aria-label="Indicadores de diapositivas"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const track = document.getElementById('track');
+      const slides = Array.from(track.children);
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const dotsWrap = document.getElementById('dots');
+      const carousel = document.getElementById('carousel');
+
+      let index = 0;
+      const last = slides.length - 1;
+
+      // Crear dots dinámicamente
+      slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'dot';
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}`);
+        dot.addEventListener('click', () => goTo(i));
+        dotsWrap.appendChild(dot);
+      });
+
+      const dots = Array.from(dotsWrap.children);
+
+      function update() {
+        const offset = -index * 100;
+        track.style.transform = `translateX(${offset}%)`;
+        dots.forEach((d, i) =>
+          d.setAttribute('aria-current', i === index ? 'true' : 'false')
+        );
+      }
+
+      function prev() {
+        index = index === 0 ? last : index - 1;
+        update();
+      }
+
+      function next() {
+        index = index === last ? 0 : index + 1;
+        update();
+      }
+
+      function goTo(i) {
+        index = Math.max(0, Math.min(i, last));
+        update();
+      }
+
+      // Controles
+      btnPrev.addEventListener('click', prev);
+      btnNext.addEventListener('click', next);
+
+      // Teclado
+      carousel.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') prev();
+        if (e.key === 'ArrowRight') next();
+      });
+
+      // Swipe táctil básico
+      let startX = 0;
+      let isDragging = false;
+
+      track.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isDragging = true;
+      }, { passive: true });
+
+      track.addEventListener('touchmove', (e) => {
+        if (!isDragging) return;
+        // Se podría agregar desplazamiento visual; mantenemos simple
+      }, { passive: true });
+
+      track.addEventListener('touchend', (e) => {
+        if (!isDragging) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const threshold = 40; // px
+        if (dx > threshold) prev();
+        else if (dx < -threshold) next();
+        isDragging = false;
+      });
+
+      // Inicial
+      update();
+    })();
+  </script>
+</body>
+</html>
